@@ -1,7 +1,8 @@
 # gdsubpack
 
-<!-- 如果需要顶部封面图，把图片放到 docs/cover.png，然后取消下一行注释。 -->
-<!-- ![Godot分包插件](docs/cover.png) -->
+<center>
+    <img src="./docs/cover.png"/>
+</center>
 
 `gdsubpack` 是 **Godot分包插件** 的官方展示项目和下载源。这个仓库不是插件源码仓库，而是给用户直接克隆、打开、体验和安装的示例工程。
 
