@@ -1,0 +1,19 @@
+[gd_resource type="SubpackProfile" format=3 uid="uid://csly52llx2ffq"]
+
+[sub_resource type="SubpackPackDefinition" id="SubpackPackDefinition_cqx45"]
+name = "pack1"
+roots = PackedStringArray("res://pack1")
+output_path = "res://subpacks/pack1.pck"
+
+[sub_resource type="SubpackPackDefinition" id="SubpackPackDefinition_86rs7"]
+name = "pack2"
+roots = PackedStringArray("res://pack2")
+output_path = "res://subpacks/pack2.pck"
+
+[sub_resource type="SubpackPackDefinition" id="SubpackPackDefinition_q53ve"]
+name = "pack3"
+output_path = "res://subpacks/pack3.pck"
+
+[resource]
+profile_name = "默认配置"
+packs = [SubResource("SubpackPackDefinition_cqx45"), SubResource("SubpackPackDefinition_86rs7"), SubResource("SubpackPackDefinition_q53ve")]

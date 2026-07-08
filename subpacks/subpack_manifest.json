@@ -1,0 +1,33 @@
+{
+	"generated_at": "2026-06-21 00:56:39",
+	"pack_path_base": "manifest_dir",
+	"packs": [
+		{
+			"dependencies": [],
+			"name": "pack1",
+			"owned_exported_paths": [],
+			"owned_source_roots": [
+				"res://pack1"
+			],
+			"relative_pack_path": "pack1.pck"
+		},
+		{
+			"dependencies": [],
+			"name": "pack2",
+			"owned_exported_paths": [],
+			"owned_source_roots": [
+				"res://pack2"
+			],
+			"relative_pack_path": "pack2.pck"
+		},
+		{
+			"dependencies": [],
+			"name": "pack3",
+			"owned_exported_paths": [],
+			"owned_source_roots": [],
+			"relative_pack_path": "pack3.pck"
+		}
+	],
+	"profile_name": "默认配置",
+	"version": "2"
+}

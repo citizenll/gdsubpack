@@ -1,0 +1,14 @@
+.godot/
+.import/
+*.tmp
+*.log
+*.uid
+*.translation
+exported/
+dist/*.html
+dist/*.js
+dist/*.wasm
+dist/*.pck
+!dist/subpacks/
+!dist/subpacks/*.pck
+!dist/subpacks/*.json
