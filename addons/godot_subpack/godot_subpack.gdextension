@@ -13,3 +13,5 @@ macos.arm64.editor.single.debug = "./bin/macos/libgodot_subpack.macos.template_d
 macos.arm64.editor.single.release = "./bin/macos/libgodot_subpack.macos.template_release.universal.dylib"
 macos.x86_64.editor.single.debug = "./bin/macos/libgodot_subpack.macos.template_debug.universal.dylib"
 macos.x86_64.editor.single.release = "./bin/macos/libgodot_subpack.macos.template_release.universal.dylib"
+linux.x86_64.editor.single.debug = "./bin/linux/libgodot_subpack.linux.template_debug.x86_64.so"
+linux.x86_64.editor.single.release = "./bin/linux/libgodot_subpack.linux.template_release.x86_64.so"

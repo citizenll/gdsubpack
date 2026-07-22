@@ -1,6 +1,8 @@
 class_name SubpackRuntime
 extends RefCounted
 
+signal _wechat_subpackage_loaded(pack_name: String, success: bool, pack_path: String)
+
 const DEFAULT_MANIFEST_PATH := "res://subpacks/subpack_manifest.json"
 const EDITOR_DEMO_MANIFEST_PATH := "res://dist/subpacks/subpack_manifest.json"
 const EXTERNAL_SUBPACK_MANIFEST_RELATIVE_PATH := "subpacks/subpack_manifest.json"
@@ -19,6 +21,7 @@ var _loaded_manifest_path := ""
 var _loaded_manifest_url := ""
 var _cache_budget_mb := DEFAULT_CACHE_BUDGET_MB
 var _http_timeout_seconds := 30.0
+var _wechat_callbacks: Dictionary = {}
 
 
 func load_manifest(manifest_path: String = "") -> bool:
@@ -274,6 +277,10 @@ func _ensure_single_subpack(pack_name: String, base_path: String) -> bool:
 		_record_event("pack_local_found", pack_name, local_pack_path, "", "local")
 		return load_subpack(pack_name, local_pack_path, "local")
 
+	var wechat_pack_path := await _ensure_wechat_subpackage_pack(pack_name)
+	if not wechat_pack_path.is_empty():
+		return load_subpack(pack_name, wechat_pack_path, "wechat_subpackage")
+
 	var cached_pack_path := _resolve_cache_pack_path(pack_name)
 	if FileAccess.file_exists(cached_pack_path) and _verify_pack_file(pack_name, cached_pack_path):
 		_record_event("pack_cache_hit", pack_name, cached_pack_path, "", "cache")
@@ -311,6 +318,118 @@ func _ensure_single_subpack(pack_name: String, base_path: String) -> bool:
 	_touch_cache_entry(pack_name, cached_pack_path)
 	_evict_lru_cache(cached_pack_path)
 	return load_subpack(pack_name, cached_pack_path, "remote")
+
+
+func _ensure_wechat_subpackage_pack(pack_name: String) -> String:
+	if not _can_use_wechat_subpackage_loader(pack_name):
+		return ""
+
+	var js_pack_path := _get_wechat_pack_path(pack_name)
+	if js_pack_path.is_empty():
+		return ""
+
+	var godot_pack_path := _wechat_pack_path_to_godot_path(js_pack_path)
+	if FileAccess.file_exists(godot_pack_path):
+		_record_event("wechat_subpackage_pack_found", pack_name, godot_pack_path, "", "wechat_subpackage")
+		return godot_pack_path
+
+	var package_name := _get_wechat_subpackage_name(pack_name)
+	var sdk = JavaScriptBridge.get_interface("GODOTSDK")
+	if sdk == null:
+		return ""
+
+	var done_callback = JavaScriptBridge.create_callback(Callable(self, "_on_wechat_subpackage_done").bind(pack_name, godot_pack_path))
+	var progress_callback = JavaScriptBridge.create_callback(Callable(self, "_on_wechat_subpackage_progress").bind(pack_name))
+	_wechat_callbacks[pack_name] = {
+		"done": done_callback,
+		"progress": progress_callback,
+	}
+
+	_record_event("wechat_subpackage_load_start", pack_name, godot_pack_path, js_pack_path, "wechat_subpackage", {"subpackage": package_name})
+	sdk.load_pack(package_name, js_pack_path, progress_callback, done_callback)
+
+	while true:
+		var result: Array = await _wechat_subpackage_loaded
+		if result.size() < 3 or String(result[0]) != pack_name:
+			continue
+		_wechat_callbacks.erase(pack_name)
+		if bool(result[1]):
+			return String(result[2])
+		return ""
+	return ""
+
+
+func _can_use_wechat_subpackage_loader(pack_name: String) -> bool:
+	if OS.get_name() != "Web":
+		return false
+	if not _packs_by_name.has(pack_name):
+		return false
+	if String(_manifest.get("mode", "")).strip_edges().to_lower() != "minigame":
+		return false
+	var sdk = JavaScriptBridge.get_interface("GODOTSDK")
+	return sdk != null
+
+
+func _get_wechat_subpackage_name(pack_name: String) -> String:
+	var pack: Dictionary = _packs_by_name.get(pack_name, {})
+	for key in ["wechat_subpackage_name", "wechat_subpackage", "minigame_subpackage_name"]:
+		var value := String(pack.get(key, "")).strip_edges()
+		if not value.is_empty():
+			return value
+	return pack_name
+
+
+func _get_wechat_pack_path(pack_name: String) -> String:
+	var pack: Dictionary = _packs_by_name.get(pack_name, {})
+	for key in ["wechat_pack_path", "minigame_pack_path"]:
+		var value := String(pack.get(key, "")).strip_edges().replace("\\", "/")
+		if not value.is_empty():
+			return _normalize_wechat_file_path(value)
+
+	var relative_path := String(pack.get("relative_pack_path", "")).strip_edges().replace("\\", "/")
+	if relative_path.is_empty():
+		return ""
+	return "/subpackages/%s/%s" % [_sanitize_cache_name(pack_name), relative_path.get_file()]
+
+
+func _normalize_wechat_file_path(path: String) -> String:
+	var normalized := path.strip_edges().replace("\\", "/")
+	if normalized.begins_with("res://"):
+		normalized = normalized.trim_prefix("res://")
+	if not normalized.begins_with("/"):
+		normalized = "/" + normalized
+	return normalized
+
+
+func _wechat_pack_path_to_godot_path(path: String) -> String:
+	var normalized := path.strip_edges().replace("\\", "/")
+	if normalized.begins_with("res://") or normalized.begins_with("user://"):
+		return normalized
+	return "res://" + normalized.trim_prefix("/")
+
+
+func _on_wechat_subpackage_progress(args: Array, pack_name: String) -> void:
+	var progress := 0
+	if args.size() > 0 and (typeof(args[0]) == TYPE_INT or typeof(args[0]) == TYPE_FLOAT):
+		progress = int(args[0])
+	_record_event("wechat_subpackage_progress", pack_name, "", "", "wechat_subpackage", {"progress": progress})
+
+
+func _on_wechat_subpackage_done(args: Array, pack_name: String, godot_pack_path: String) -> void:
+	var success := true
+	if args.size() > 0 and args[0] != null:
+		var message := String(args[0])
+		if not message.is_empty() and message != "100":
+			success = false
+
+	_record_event(
+		"wechat_subpackage_load_complete" if success else "wechat_subpackage_load_failed",
+		pack_name,
+		godot_pack_path,
+		"",
+		"wechat_subpackage"
+	)
+	emit_signal("_wechat_subpackage_loaded", pack_name, success, godot_pack_path)
 
 
 func _resolve_manifest_path(manifest_path: String) -> String:
@@ -397,12 +516,21 @@ func _resolve_remote_pack_url(pack_name: String) -> String:
 
 func _resolve_cache_pack_path(pack_name: String) -> String:
 	if not _packs_by_name.has(pack_name):
-		return CACHE_PACK_ROOT.path_join(_sanitize_cache_name(pack_name) + ".pck")
+		return CACHE_PACK_ROOT.path_join(_sanitize_cache_name(pack_name) + _pack_cache_extension())
 
 	var pack: Dictionary = _packs_by_name[pack_name]
 	var sha := String(pack.get("sha256", "")).strip_edges().to_lower()
 	var suffix := sha.substr(0, 16) if not sha.is_empty() else _sanitize_cache_name(pack_name)
-	return CACHE_PACK_ROOT.path_join("%s-%s.pck" % [_sanitize_cache_name(pack_name), suffix])
+	return CACHE_PACK_ROOT.path_join("%s-%s%s" % [_sanitize_cache_name(pack_name), suffix, _pack_cache_extension()])
+
+
+func _pack_cache_extension() -> String:
+	var explicit_extension := String(_manifest.get("pack_file_extension", "")).strip_edges().to_lower()
+	if explicit_extension in [".bin", "bin"]:
+		return ".bin"
+	if String(_manifest.get("mode", "")).strip_edges().to_lower() == "minigame":
+		return ".bin"
+	return ".pck"
 
 
 func _verify_pack_file(pack_name: String, path: String) -> bool:

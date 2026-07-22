@@ -1,0 +1,36 @@
+{
+  "schema": "godot-subpack-update-v1",
+  "product": "godot_subpack",
+  "display_name": "Godot分包插件",
+  "channel": "stable",
+  "version": "0.1.4",
+  "min_godot": "4.4",
+  "platforms": [
+    "windows-x86_64",
+    "macos-universal"
+  ],
+  "published_at": "2026-07-22T12:22:30Z",
+  "force": false,
+  "notes": "微信小游戏分包模板同步、远程/本地运行时加载与原生音频发布流程更新。",
+  "package": {
+    "name": "GodotSubpack-windows-macos-v0.1.4.zip",
+    "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.4/GodotSubpack-windows-macos-v0.1.4.zip",
+    "r2_key": "godot-exporter/subpack/stable/0.1.4/GodotSubpack-windows-macos-v0.1.4.zip",
+    "size": 4546980,
+    "sha256": "dc349d0a45ea9076d5fad4062d509782ed83c859b4291fe307f292607e7287b8",
+    "signature_alg": "SHA256withECDSA",
+    "signature": "MEUCIQDvfPBn+ca+MX5tJn5f8EUlJtVdZYj6ZuPE3cFw9VKYKgIgIDmNl+w6Zz7LmE8knj6Dt5OeUeGv+8pvnpB0E1F2tso="
+  },
+  "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.4/GodotSubpack-windows-macos-v0.1.4.zip",
+  "sha256": "dc349d0a45ea9076d5fad4062d509782ed83c859b4291fe307f292607e7287b8",
+  "size": 4546980,
+  "git": {
+    "revision": "1f57353288b8fd676b8ac11839734c7bccc1bcda",
+    "dirty_file_count": 6
+  },
+  "manifest_signature": {
+    "alg": "SHA256withECDSA",
+    "signed_payload_sha256": "e655a6fa13f92c1d058ca68a3627a8dc89ea0d47dd794b253aff204d3626a2e0",
+    "signature": "MEUCIQCsuRuwOM2JrzeM8ChGTkaA5U+WXbKiHWk7NsdkMVcMdgIgGuYzbW5c2ZBnNkSfB5AmC0ZX2Z0ffJrpoWv4JbkID4w="
+  }
+}

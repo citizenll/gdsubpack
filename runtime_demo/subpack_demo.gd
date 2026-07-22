@@ -169,7 +169,8 @@ func _report_existing_pack_files_not_in_manifest(manifest_path: String, declared
 	dir.list_dir_begin()
 	var file_name := dir.get_next()
 	while not file_name.is_empty():
-		if not dir.current_is_dir() and file_name.get_extension().to_lower() == "pck":
+		var extension := file_name.get_extension().to_lower()
+		if not dir.current_is_dir() and extension in ["pck", "bin"]:
 			var pack_name := file_name.get_basename()
 			if not declared_packs.has(pack_name):
 				_append_status(
@@ -282,7 +283,7 @@ func _format_runtime_event(event: Dictionary) -> String:
 		"pack_cached":
 			return "写入分包缓存 %s: %s%s" % [pack_name, path, " / " + size_text if not size_text.is_empty() else ""]
 		"pack_mounted":
-			return "挂载 PCK %s: %s（来源：%s）" % [pack_name, path, _format_pack_source(source)]
+			return "挂载分包 %s: %s（来源：%s）" % [pack_name, path, _format_pack_source(source)]
 		"pack_already_loaded":
 			return "分包已挂载 %s: %s" % [pack_name, path]
 		_:

@@ -12,6 +12,7 @@
 
 - Godot 4.4 或更高版本。
 - 当前随仓库附带 Windows x86_64 和 macOS universal 插件二进制。
+- 当前插件版本：`0.1.4`；运行时版本：`1.0.1`。
 - 游戏运行时加载分包只依赖纯 GDScript，不需要 GDExtension/DLL 进入正式游戏包。
 
 ## 快速体验
@@ -96,6 +97,18 @@ wrangler r2 bucket cors set godot-exporter --file r2_runtime_subpack_cors.json -
 - CORS 是否返回 `Access-Control-Allow-Origin`。
 - HTTPS 证书是否有效。
 - 微信小游戏等平台是否配置了合法域名。
+
+## 微信小游戏导出
+
+在 Godot 的 Web 导出预设里开启 `subpack/minigame_mode` 后，插件会按小游戏发布形态输出：
+
+- 只保留 `.bin` 包体，不输出 `html/js/wasm`。
+- 主包会导出为 `engine/<主包>.bin`。
+- 分包会导出为 `subpackages/<分包名>/<分包>.bin`。
+- 每个分包目录会自动生成空 `game.js`，不需要用户手写。
+- 微信原生音频默认开启，并同步 `native-audio-manifest.js/json` 和音频文件。
+
+如果你已经有微信小游戏运行时模板，把 `subpack/minigame_template_path` 指向模板工程目录，导出时插件会自动把主包、分包、音频清单和 `game.json` 的 `subpackages` 配置同步过去。
 
 ## 授权方式
 
