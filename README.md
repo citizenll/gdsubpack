@@ -69,7 +69,7 @@ runtime.load_manifest()
 runtime.load_subpack_with_dependencies("pack1")
 ```
 
-远程分包：
+远程分包(仅供测试)：
 
 ```gdscript
 const SUBPACK_RUNTIME_SCRIPT := preload("res://addons/godot_subpack_runtime/subpack_runtime.gd")
@@ -116,8 +116,6 @@ wrangler r2 bucket cors set godot-exporter --file r2_runtime_subpack_cors.json -
 
 - 免费版：适合体验和小项目验证。
 - 商业版：永久授权，支持 2 台机器，不限项目数量。
-
-购买和注册码激活在插件界面中完成。已激活用户的本地授权可以离线使用；服务器只用于购买、激活、设备管理和必要的吊销检查。
 
 ## 许可证
 
