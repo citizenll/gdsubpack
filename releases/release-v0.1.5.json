@@ -1,0 +1,36 @@
+{
+  "schema": "godot-subpack-update-v1",
+  "product": "godot_subpack",
+  "display_name": "Godot分包插件",
+  "channel": "stable",
+  "version": "0.1.5",
+  "min_godot": "4.4",
+  "platforms": [
+    "windows-x86_64",
+    "macos-universal"
+  ],
+  "published_at": "2026-08-02T14:27:57Z",
+  "force": false,
+  "notes": "修复中文 Windows 用户名导致插件界面黑屏；插件诊断改为仅写用户日志，不再污染 Godot 编辑器输出。",
+  "package": {
+    "name": "GodotSubpack-windows-macos-v0.1.5.zip",
+    "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.5/GodotSubpack-windows-macos-v0.1.5.zip",
+    "r2_key": "godot-exporter/subpack/stable/0.1.5/GodotSubpack-windows-macos-v0.1.5.zip",
+    "size": 4576534,
+    "sha256": "8ef5cb497bddbb9e8e3aa81d232704ef69c5c776919382942bd7ae815cb868d4",
+    "signature_alg": "SHA256withECDSA",
+    "signature": "MEUCIQCVvkiicmh74FAp2EGOzl0b/LbNeOv59CqhgwSKg9/AXAIgKq0tsewvTior8iJCD4zXMdHqAw0JHWHvLKGQVEXDZxs="
+  },
+  "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.5/GodotSubpack-windows-macos-v0.1.5.zip",
+  "sha256": "8ef5cb497bddbb9e8e3aa81d232704ef69c5c776919382942bd7ae815cb868d4",
+  "size": 4576534,
+  "git": {
+    "revision": "19875c219d5b673a63b8ab2f7a4d401894f6e040",
+    "dirty_file_count": 8
+  },
+  "manifest_signature": {
+    "alg": "SHA256withECDSA",
+    "signed_payload_sha256": "73a803fc1c3abdd26e9a75e35bad29415344222f1368212c4f49906f1f4cb1c8",
+    "signature": "MEUCIQCN9+VaY5afvJhz3ekQEf/sS3DZu+k/D9nP9nc/b99/+AIgYQeCAKzcz4zTPxIw94H6DyUO6u6W54GHwpmPfeg9czE="
+  }
+}
