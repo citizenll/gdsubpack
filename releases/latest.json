@@ -3,34 +3,34 @@
   "product": "godot_subpack",
   "display_name": "Godot分包插件",
   "channel": "stable",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "min_godot": "4.4",
   "platforms": [
     "windows-x86_64",
     "macos-universal"
   ],
-  "published_at": "2026-08-07T07:16:01Z",
+  "published_at": "2026-08-07T11:46:21Z",
   "force": false,
-  "notes": "修复微信小游戏分包加载，并确保 UID 主场景及启动依赖保留在主包。",
+  "notes": "修复微信小游戏远程清单及分包下载后无法写入 user:// 缓存的问题。",
   "package": {
-    "name": "GodotSubpack-windows-macos-v0.1.8.zip",
-    "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.8/GodotSubpack-windows-macos-v0.1.8.zip",
-    "r2_key": "godot-exporter/subpack/stable/0.1.8/GodotSubpack-windows-macos-v0.1.8.zip",
-    "size": 4640946,
-    "sha256": "df1669d63028672c1e503757472ea701a98edfe6d18b39e034c9942769ecd7ee",
+    "name": "GodotSubpack-windows-macos-v0.1.9.zip",
+    "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.9/GodotSubpack-windows-macos-v0.1.9.zip",
+    "r2_key": "godot-exporter/subpack/stable/0.1.9/GodotSubpack-windows-macos-v0.1.9.zip",
+    "size": 4641445,
+    "sha256": "102276407db86feac2390988d5e1d5f03ce194d1d413800a0399fc3370bcd21e",
     "signature_alg": "SHA256withECDSA",
-    "signature": "MEUCIAmnvJISO3ASoWP0vq0MDMk6JzpcTn4oniPmjLmX+0n3AiEAqMF7gwS8kNONFW7rmrLCdeWTKTn8X2vGoyHGoBxREYA="
+    "signature": "MEUCIEmMerwycdDIEHD2VZLrXNvEYR8bmWHcP9oHcK1GObiOAiEAvB48XEyJvStjC+6YujdKPapmaxdfXht/G3DJ68lgNqc="
   },
-  "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.8/GodotSubpack-windows-macos-v0.1.8.zip",
-  "sha256": "df1669d63028672c1e503757472ea701a98edfe6d18b39e034c9942769ecd7ee",
-  "size": 4640946,
+  "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.9/GodotSubpack-windows-macos-v0.1.9.zip",
+  "sha256": "102276407db86feac2390988d5e1d5f03ce194d1d413800a0399fc3370bcd21e",
+  "size": 4641445,
   "git": {
-    "revision": "67b84397985894a9b8f873f49c0952107d809120",
+    "revision": "850d211a73340b646c1e3089562ff6244ac195e2",
     "dirty_file_count": 13
   },
   "manifest_signature": {
     "alg": "SHA256withECDSA",
-    "signed_payload_sha256": "655b319ed8a5814478c7a7f601fd83f47b4c1bff6f1b96e193b9b17ecc6d3974",
-    "signature": "MEQCIFFWYtaIjhnaGm0v6Kf+DB/i1AsaPO8HM+axzOziBaO0AiBx5jHYTaAwqFzx3hfvSKlQIGwDaNXMUG5rBy8srYM+Ag=="
+    "signed_payload_sha256": "fa5d1984722a7cad504a55414392fca4fb81eebcdc86bc7aa88190fbcb2175e3",
+    "signature": "MEQCIC89vUnLNsjVyEr4Uau429hURPDtlpN3yEoR2Up/OWUdAiBjoaZL1F+JhQ9SnqN0e6E7GGbTPh5ecb5R6b7HhbrQGg=="
   }
 }

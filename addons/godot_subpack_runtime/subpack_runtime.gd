@@ -562,11 +562,21 @@ func _download_to_file(url: String, target_path: String) -> bool:
 		_record_event("download_failed", "", target_path, url, "", {"message": "没有可用的 SceneTree，无法创建 HTTPRequest。"})
 		push_warning("SubpackRuntime could not find a SceneTree for HTTP downloads.")
 		return false
+	if not _ensure_user_directory(target_path.get_base_dir()):
+		return false
+	if not _remove_download_target(target_path):
+		_record_event("download_failed", "", target_path, url, "", {"message": "无法清理旧的下载文件。"})
+		push_warning("SubpackRuntime could not replace an existing download target: %s" % target_path)
+		return false
 
 	var request := HTTPRequest.new()
-	request.use_threads = not OS.has_feature("web")
+	var write_response_body := OS.has_feature("web")
+	request.use_threads = not write_response_body
 	request.timeout = _http_timeout_seconds
-	request.download_file = target_path
+	# Web/mini-game file systems cannot reliably receive HTTPRequest.download_file
+	# writes. Keep the response body and persist it through FileAccess instead.
+	if not write_response_body:
+		request.download_file = target_path
 	if not await _attach_http_request(parent, request):
 		request.free()
 		_record_event("download_failed", "", target_path, url, "", {"message": "HTTPRequest 没有进入 SceneTree，无法启动请求。"})
@@ -582,13 +592,18 @@ func _download_to_file(url: String, target_path: String) -> bool:
 	var completed: Array = await request.request_completed
 	request.queue_free()
 	if completed.size() < 4:
+		_remove_download_target(target_path)
 		_record_event("download_failed", "", target_path, url, "", {"message": "HTTP 完成信号格式无效。"})
 		push_warning("SubpackRuntime received an invalid HTTP completion signal: %s" % url)
 		return false
 
 	var result := int(completed[0])
 	var response_code := int(completed[1])
+	var response_body := PackedByteArray()
+	if completed[3] is PackedByteArray:
+		response_body = completed[3]
 	if result != HTTPRequest.RESULT_SUCCESS or response_code < 200 or response_code >= 300:
+		_remove_download_target(target_path)
 		var message := "HTTP 下载失败: %s，状态码 %d" % [_http_request_result_name(result), response_code]
 		if response_code == 0:
 			message += "；如果当前是 Web/小游戏运行环境，优先检查远端域名 CORS、HTTPS 证书和平台合法域名白名单。"
@@ -607,12 +622,59 @@ func _download_to_file(url: String, target_path: String) -> bool:
 		push_warning("SubpackRuntime HTTP download failed (%s, %s): %s" % [result, response_code, url])
 		return false
 
-	if FileAccess.file_exists(target_path):
+	if write_response_body or not FileAccess.file_exists(target_path):
+		if response_body.is_empty():
+			_remove_download_target(target_path)
+			_record_event("download_failed", "", target_path, url, "", {"message": "HTTP 请求成功，但响应内容为空。"})
+			push_warning("SubpackRuntime HTTP request returned an empty body: %s" % url)
+			return false
+		if not _write_download_body(target_path, response_body):
+			_remove_download_target(target_path)
+			_record_event("download_failed", "", target_path, url, "", {"message": "HTTP 请求成功，但响应内容无法写入文件。"})
+			push_warning("SubpackRuntime could not persist the HTTP response: %s" % target_path)
+			return false
+
+	var written_size := _file_size(target_path)
+	if written_size > 0:
+		if write_response_body and written_size != response_body.size():
+			_remove_download_target(target_path)
+			_record_event(
+				"download_failed",
+				"",
+				target_path,
+				url,
+				"",
+				{
+					"message": "HTTP 响应写入不完整。",
+					"expected_size": response_body.size(),
+					"written_size": written_size,
+				}
+			)
+			push_warning("SubpackRuntime wrote an incomplete HTTP response: %s" % target_path)
+			return false
 		return true
 
 	_record_event("download_failed", "", target_path, url, "", {"message": "HTTP 请求成功，但目标文件没有写入。"})
 	push_warning("SubpackRuntime HTTP request succeeded but no file was written: %s" % target_path)
 	return false
+
+
+func _write_download_body(target_path: String, body: PackedByteArray) -> bool:
+	var file := FileAccess.open(target_path, FileAccess.WRITE)
+	if file == null:
+		return false
+
+	file.store_buffer(body)
+	file.flush()
+	var written_size := file.get_position()
+	file = null
+	return written_size == body.size() and FileAccess.file_exists(target_path) and _file_size(target_path) == body.size()
+
+
+func _remove_download_target(target_path: String) -> bool:
+	if not FileAccess.file_exists(target_path):
+		return true
+	return DirAccess.remove_absolute(ProjectSettings.globalize_path(target_path)) == OK
 
 
 func _attach_http_request(parent: Node, request: HTTPRequest) -> bool:

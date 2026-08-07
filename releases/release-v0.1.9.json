@@ -1,0 +1,36 @@
+{
+  "schema": "godot-subpack-update-v1",
+  "product": "godot_subpack",
+  "display_name": "Godot分包插件",
+  "channel": "stable",
+  "version": "0.1.9",
+  "min_godot": "4.4",
+  "platforms": [
+    "windows-x86_64",
+    "macos-universal"
+  ],
+  "published_at": "2026-08-07T11:46:21Z",
+  "force": false,
+  "notes": "修复微信小游戏远程清单及分包下载后无法写入 user:// 缓存的问题。",
+  "package": {
+    "name": "GodotSubpack-windows-macos-v0.1.9.zip",
+    "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.9/GodotSubpack-windows-macos-v0.1.9.zip",
+    "r2_key": "godot-exporter/subpack/stable/0.1.9/GodotSubpack-windows-macos-v0.1.9.zip",
+    "size": 4641445,
+    "sha256": "102276407db86feac2390988d5e1d5f03ce194d1d413800a0399fc3370bcd21e",
+    "signature_alg": "SHA256withECDSA",
+    "signature": "MEUCIEmMerwycdDIEHD2VZLrXNvEYR8bmWHcP9oHcK1GObiOAiEAvB48XEyJvStjC+6YujdKPapmaxdfXht/G3DJ68lgNqc="
+  },
+  "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.9/GodotSubpack-windows-macos-v0.1.9.zip",
+  "sha256": "102276407db86feac2390988d5e1d5f03ce194d1d413800a0399fc3370bcd21e",
+  "size": 4641445,
+  "git": {
+    "revision": "850d211a73340b646c1e3089562ff6244ac195e2",
+    "dirty_file_count": 13
+  },
+  "manifest_signature": {
+    "alg": "SHA256withECDSA",
+    "signed_payload_sha256": "fa5d1984722a7cad504a55414392fca4fb81eebcdc86bc7aa88190fbcb2175e3",
+    "signature": "MEQCIC89vUnLNsjVyEr4Uau429hURPDtlpN3yEoR2Up/OWUdAiBjoaZL1F+JhQ9SnqN0e6E7GGbTPh5ecb5R6b7HhbrQGg=="
+  }
+}
