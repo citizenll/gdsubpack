@@ -130,6 +130,12 @@ func load_subpack_with_dependencies(name: String, base_path: String = "") -> boo
 	if not has_subpack(name):
 		push_warning("SubpackRuntime has no manifest entry for subpack: %s" % name)
 		return false
+	if _can_use_wechat_subpackage_loader(name):
+		push_warning(
+			"SubpackRuntime.load_subpack_with_dependencies() only supports packs already present in the local filesystem. "
+			+ "Use 'await ensure_subpack_with_dependencies(\"%s\")' for WeChat Mini Game subpackages." % name
+		)
+		return false
 
 	var stack := PackedStringArray()
 	return _load_subpack_recursive(name, base_path, stack)

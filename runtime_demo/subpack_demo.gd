@@ -74,7 +74,7 @@ func _run_demo_async(remote_manifest_url: String = "") -> void:
 	_append_status("清单加载完成: %s" % manifest_path, true)
 
 	for pack_name in pack_names:
-		var ok: bool = await _runtime.ensure_subpack_with_dependencies(pack_name) if not remote_manifest_url.is_empty() else _runtime.load_subpack_with_dependencies(pack_name)
+		var ok: bool = await _runtime.ensure_subpack_with_dependencies(pack_name)
 		_append_runtime_events()
 		_append_status("分包 %s 加载结果: %s" % [pack_name, "OK" if ok else "FAILED"], ok)
 

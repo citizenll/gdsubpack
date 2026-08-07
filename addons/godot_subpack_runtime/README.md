@@ -9,7 +9,7 @@ const SUBPACK_RUNTIME_SCRIPT := preload("res://addons/godot_subpack_runtime/subp
 
 var runtime := SUBPACK_RUNTIME_SCRIPT.new()
 runtime.load_manifest()
-runtime.load_subpack_with_dependencies("extra_pack")
+await runtime.ensure_subpack_with_dependencies("extra_pack")
 ```
 
 The runtime reads `subpack_manifest.json`, resolves dependencies, and mounts
@@ -17,6 +17,11 @@ packs through Godot's native `ProjectSettings.load_resource_pack()` API.
 `load_manifest()` automatically checks the exported game directory
 `subpacks/subpack_manifest.json`, the injected `res://subpacks` manifest, and
 the editor demo output at `res://dist/subpacks`.
+Use `ensure_subpack_with_dependencies()` as the default API on every platform.
+It loads an existing local pack immediately, requests a WeChat Mini Game
+subpackage when needed, or downloads and verifies a configured remote pack.
+`load_subpack_with_dependencies()` is only for synchronous loading when the
+pack file is already present in the local filesystem.
 
 Remote packs use the same runtime and still avoid native code:
 

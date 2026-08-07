@@ -12,7 +12,7 @@
 
 - Godot 4.4 或更高版本。
 - 当前随仓库附带 Windows x86_64 和 macOS universal 插件二进制。
-- 当前插件版本：`0.1.7`；运行时版本：`1.0.1`。
+- 当前插件版本：`0.1.8`；运行时版本：`1.0.2`。
 - 游戏运行时加载分包只依赖纯 GDScript，不需要 GDExtension/DLL 进入正式游戏包。
 
 ## 快速体验
@@ -66,8 +66,10 @@ const SUBPACK_RUNTIME_SCRIPT := preload("res://addons/godot_subpack_runtime/subp
 
 var runtime := SUBPACK_RUNTIME_SCRIPT.new()
 runtime.load_manifest()
-runtime.load_subpack_with_dependencies("pack1")
+await runtime.ensure_subpack_with_dependencies("pack1")
 ```
+
+所有平台统一使用 `ensure_subpack_with_dependencies()`。它会自动选择本地文件、微信小游戏分包、缓存或远程下载；同步接口仅适用于已经存在于本地文件系统中的包。
 
 远程分包(仅供测试)：
 
