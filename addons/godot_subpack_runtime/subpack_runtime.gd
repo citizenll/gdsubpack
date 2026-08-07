@@ -2,6 +2,7 @@ class_name SubpackRuntime
 extends RefCounted
 
 signal _wechat_subpackage_loaded(pack_name: String, success: bool, pack_path: String)
+signal _wechat_download_completed(request_id: int, success: bool, target_path: String, message: String)
 
 const DEFAULT_MANIFEST_PATH := "res://subpacks/subpack_manifest.json"
 const EDITOR_DEMO_MANIFEST_PATH := "res://dist/subpacks/subpack_manifest.json"
@@ -22,6 +23,8 @@ var _loaded_manifest_url := ""
 var _cache_budget_mb := DEFAULT_CACHE_BUDGET_MB
 var _http_timeout_seconds := 30.0
 var _wechat_callbacks: Dictionary = {}
+var _wechat_download_callbacks: Dictionary = {}
+var _wechat_download_sequence := 0
 
 
 func load_manifest(manifest_path: String = "") -> bool:
@@ -285,7 +288,15 @@ func _ensure_single_subpack(pack_name: String, base_path: String) -> bool:
 
 	var wechat_pack_path := await _ensure_wechat_subpackage_pack(pack_name)
 	if not wechat_pack_path.is_empty():
-		return load_subpack(pack_name, wechat_pack_path, "wechat_subpackage")
+		if load_subpack(pack_name, wechat_pack_path, "wechat_subpackage"):
+			return true
+		_record_event(
+			"wechat_subpackage_mount_fallback",
+			pack_name,
+			wechat_pack_path,
+			"",
+			"wechat_subpackage"
+		)
 
 	var cached_pack_path := _resolve_cache_pack_path(pack_name)
 	if FileAccess.file_exists(cached_pack_path) and _verify_pack_file(pack_name, cached_pack_path):
@@ -313,11 +324,11 @@ func _ensure_single_subpack(pack_name: String, base_path: String) -> bool:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
 		return false
 
-	if FileAccess.file_exists(cached_pack_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(cached_pack_path))
-	var rename_error := DirAccess.rename_absolute(ProjectSettings.globalize_path(temp_path), ProjectSettings.globalize_path(cached_pack_path))
-	if rename_error != OK:
+	if not _promote_download_to_cache(temp_path, cached_pack_path):
 		push_warning("SubpackRuntime failed to move downloaded pack into cache: %s" % cached_pack_path)
+		return false
+	if not _verify_pack_file(pack_name, cached_pack_path):
+		_remove_download_target(cached_pack_path)
 		return false
 
 	_record_event("pack_cached", pack_name, cached_pack_path, remote_url, "remote", {"size_bytes": _file_size(cached_pack_path)})
@@ -340,7 +351,7 @@ func _ensure_wechat_subpackage_pack(pack_name: String) -> String:
 		return godot_pack_path
 
 	var package_name := _get_wechat_subpackage_name(pack_name)
-	var sdk = JavaScriptBridge.get_interface("GODOTSDK")
+	var sdk = _get_wechat_sdk()
 	if sdk == null:
 		return ""
 
@@ -360,7 +371,16 @@ func _ensure_wechat_subpackage_pack(pack_name: String) -> String:
 			continue
 		_wechat_callbacks.erase(pack_name)
 		if bool(result[1]):
-			return String(result[2])
+			var loaded_pack_path := String(result[2])
+			if FileAccess.file_exists(loaded_pack_path):
+				return loaded_pack_path
+			_record_event(
+				"wechat_subpackage_pack_missing",
+				pack_name,
+				loaded_pack_path,
+				"",
+				"wechat_subpackage"
+			)
 		return ""
 	return ""
 
@@ -372,8 +392,14 @@ func _can_use_wechat_subpackage_loader(pack_name: String) -> bool:
 		return false
 	if String(_manifest.get("mode", "")).strip_edges().to_lower() != "minigame":
 		return false
-	var sdk = JavaScriptBridge.get_interface("GODOTSDK")
+	var sdk = _get_wechat_sdk()
 	return sdk != null
+
+
+func _get_wechat_sdk():
+	if OS.get_name() != "Web":
+		return null
+	return JavaScriptBridge.get_interface("GODOTSDK")
 
 
 func _get_wechat_subpackage_name(pack_name: String) -> String:
@@ -467,7 +493,7 @@ func _resolve_pack_path(pack_name: String, explicit_pack_path: String, base_path
 	if not pack_path.contains("://") and not resolved_base_path.is_empty():
 		pack_path = resolved_base_path.path_join(pack_path)
 
-	if pack_path.begins_with("res://") or pack_path.begins_with("user://"):
+	if not OS.has_feature("web") and (pack_path.begins_with("res://") or pack_path.begins_with("user://")):
 		pack_path = ProjectSettings.globalize_path(pack_path)
 
 	return pack_path
@@ -557,16 +583,19 @@ func _verify_pack_file(pack_name: String, path: String) -> bool:
 
 
 func _download_to_file(url: String, target_path: String) -> bool:
-	var parent := _get_http_request_parent()
-	if parent == null:
-		_record_event("download_failed", "", target_path, url, "", {"message": "没有可用的 SceneTree，无法创建 HTTPRequest。"})
-		push_warning("SubpackRuntime could not find a SceneTree for HTTP downloads.")
-		return false
 	if not _ensure_user_directory(target_path.get_base_dir()):
 		return false
 	if not _remove_download_target(target_path):
 		_record_event("download_failed", "", target_path, url, "", {"message": "无法清理旧的下载文件。"})
 		push_warning("SubpackRuntime could not replace an existing download target: %s" % target_path)
+		return false
+	if _can_use_wechat_download_bridge():
+		return await _download_to_file_wechat(url, target_path)
+
+	var parent := _get_http_request_parent()
+	if parent == null:
+		_record_event("download_failed", "", target_path, url, "", {"message": "没有可用的 SceneTree，无法创建 HTTPRequest。"})
+		push_warning("SubpackRuntime could not find a SceneTree for HTTP downloads.")
 		return false
 
 	var request := HTTPRequest.new()
@@ -659,6 +688,89 @@ func _download_to_file(url: String, target_path: String) -> bool:
 	return false
 
 
+func _can_use_wechat_download_bridge() -> bool:
+	var sdk = _get_wechat_sdk()
+	if sdk == null:
+		return false
+	var bridge_version: Variant = sdk.godot_subpack_download_version
+	return (typeof(bridge_version) == TYPE_INT or typeof(bridge_version) == TYPE_FLOAT) and int(bridge_version) >= 1
+
+
+func _download_to_file_wechat(url: String, target_path: String) -> bool:
+	var sdk = _get_wechat_sdk()
+	if sdk == null:
+		return false
+
+	_wechat_download_sequence += 1
+	var request_id := _wechat_download_sequence
+	var progress_callback = JavaScriptBridge.create_callback(
+		Callable(self, "_on_wechat_download_progress").bind(request_id)
+	)
+	var done_callback = JavaScriptBridge.create_callback(
+		Callable(self, "_on_wechat_download_done").bind(request_id, target_path)
+	)
+	_wechat_download_callbacks[request_id] = {
+		"done": done_callback,
+		"progress": progress_callback,
+	}
+
+	var absolute_target_path := ProjectSettings.globalize_path(target_path)
+	var timeout_ms := int(max(_http_timeout_seconds, 180.0) * 1000.0)
+	sdk.download_pack(url, absolute_target_path, timeout_ms, progress_callback, done_callback)
+
+	while true:
+		var result: Array = await _wechat_download_completed
+		if result.size() < 4 or int(result[0]) != request_id:
+			continue
+		_wechat_download_callbacks.erase(request_id)
+		var success := bool(result[1])
+		var message := String(result[3]).strip_edges()
+		if not success:
+			_remove_download_target(target_path)
+			_record_event(
+				"download_failed",
+				"",
+				target_path,
+				url,
+				"wechat_download",
+				{"message": "微信小游戏下载失败: %s" % message}
+			)
+			return false
+
+		var written_size := _file_size(target_path)
+		if not FileAccess.file_exists(target_path) or written_size <= 0:
+			_remove_download_target(target_path)
+			_record_event(
+				"download_failed",
+				"",
+				target_path,
+				url,
+				"wechat_download",
+				{"message": "微信小游戏下载完成，但文件没有写入 Godot 用户目录。"}
+			)
+			return false
+		return true
+	return false
+
+
+func _on_wechat_download_progress(args: Array, request_id: int) -> void:
+	if not _wechat_download_callbacks.has(request_id):
+		return
+	var progress := 0
+	if args.size() > 0 and (typeof(args[0]) == TYPE_INT or typeof(args[0]) == TYPE_FLOAT):
+		progress = clampi(int(args[0]), 0, 100)
+	_wechat_download_callbacks[request_id]["last_progress"] = progress
+
+
+func _on_wechat_download_done(args: Array, request_id: int, target_path: String) -> void:
+	if not _wechat_download_callbacks.has(request_id):
+		return
+	var message := ""
+	if args.size() > 0 and args[0] != null:
+		message = String(args[0]).strip_edges()
+	emit_signal("_wechat_download_completed", request_id, message.is_empty(), target_path, message)
+
+
 func _write_download_body(target_path: String, body: PackedByteArray) -> bool:
 	var file := FileAccess.open(target_path, FileAccess.WRITE)
 	if file == null:
@@ -669,6 +781,49 @@ func _write_download_body(target_path: String, body: PackedByteArray) -> bool:
 	var written_size := file.get_position()
 	file = null
 	return written_size == body.size() and FileAccess.file_exists(target_path) and _file_size(target_path) == body.size()
+
+
+func _promote_download_to_cache(temp_path: String, cached_pack_path: String) -> bool:
+	if FileAccess.file_exists(cached_pack_path) and not _remove_download_target(cached_pack_path):
+		return false
+
+	# WXMEMFS renames the in-memory node before resolving its backing wx path.
+	# Copying on Web keeps the persistent file and the mounted node in sync.
+	if OS.has_feature("web"):
+		if not _copy_file_contents(temp_path, cached_pack_path):
+			_remove_download_target(cached_pack_path)
+			return false
+		_remove_download_target(temp_path)
+		return true
+
+	return DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(temp_path),
+		ProjectSettings.globalize_path(cached_pack_path)
+	) == OK
+
+
+func _copy_file_contents(source_path: String, target_path: String) -> bool:
+	var source := FileAccess.open(source_path, FileAccess.READ)
+	if source == null:
+		return false
+	var expected_size := source.get_length()
+	var target := FileAccess.open(target_path, FileAccess.WRITE)
+	if target == null:
+		return false
+
+	const COPY_CHUNK_SIZE := 1024 * 1024
+	while source.get_position() < expected_size:
+		var remaining := expected_size - source.get_position()
+		var chunk := source.get_buffer(min(COPY_CHUNK_SIZE, remaining))
+		if chunk.is_empty() and remaining > 0:
+			return false
+		target.store_buffer(chunk)
+
+	target.flush()
+	var written_size := target.get_position()
+	target = null
+	source = null
+	return written_size == expected_size and FileAccess.file_exists(target_path) and _file_size(target_path) == expected_size
 
 
 func _remove_download_target(target_path: String) -> bool:
