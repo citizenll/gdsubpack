@@ -15,7 +15,8 @@ await runtime.ensure_subpack_with_dependencies("extra_pack")
 The runtime reads `subpack_manifest.json`, resolves dependencies, and mounts
 packs through Godot's native `ProjectSettings.load_resource_pack()` API.
 `load_manifest()` automatically checks the exported game directory
-`subpacks/subpack_manifest.json`, the injected `res://subpacks` manifest, and
+`subpack_manifest.json`, the legacy `subpacks/subpack_manifest.json`, the
+injected `res://subpacks` manifest, and
 the editor demo output at `res://dist/subpacks`.
 Use `ensure_subpack_with_dependencies()` as the default API on every platform.
 It loads an existing local pack immediately, requests a WeChat Mini Game
@@ -40,8 +41,11 @@ In WeChat Mini Game exports, minigame manifests can provide
 `wechat_subpackage_name` and `wechat_pack_path`. When running on Web with
 `GODOTSDK.load_pack()` available, `ensure_subpack_with_dependencies()` loads the
 matching WeChat subpackage first, then mounts the copied `.bin` through Godot.
-Without those fields, the runtime defaults to
-`/subpackages/<pack_name>/<relative_pack_file>`.
+New mini-game exports use flat package roots by default, for example
+`/pack1/pack1.bin`. The compatibility layout remains available as
+`/subpackages/pack1/pack1.bin`. Explicit `wechat_pack_path` values always take
+priority; older manifests without that field continue to use the grouped
+layout unless `minigame_package_layout` is `flat`.
 Each WeChat subpackage root must contain a `game.js`; the editor exporter
 generates an empty one, so game code should not maintain it manually.
 

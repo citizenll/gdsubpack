@@ -6,6 +6,7 @@ signal _wechat_download_completed(request_id: int, success: bool, target_path: S
 
 const DEFAULT_MANIFEST_PATH := "res://subpacks/subpack_manifest.json"
 const EDITOR_DEMO_MANIFEST_PATH := "res://dist/subpacks/subpack_manifest.json"
+const EXTERNAL_FLAT_MANIFEST_RELATIVE_PATH := "subpack_manifest.json"
 const EXTERNAL_SUBPACK_MANIFEST_RELATIVE_PATH := "subpacks/subpack_manifest.json"
 const CACHE_ROOT := "user://godot_subpack_cache"
 const CACHE_PACK_ROOT := "user://godot_subpack_cache/packs"
@@ -205,6 +206,7 @@ func get_default_manifest_candidates() -> PackedStringArray:
 
 	var executable_dir := OS.get_executable_path().get_base_dir()
 	if not executable_dir.is_empty():
+		candidates = _append_unique_string(candidates, executable_dir.path_join(EXTERNAL_FLAT_MANIFEST_RELATIVE_PATH))
 		candidates = _append_unique_string(candidates, executable_dir.path_join(EXTERNAL_SUBPACK_MANIFEST_RELATIVE_PATH))
 
 	candidates = _append_unique_string(candidates, DEFAULT_MANIFEST_PATH)
@@ -421,6 +423,9 @@ func _get_wechat_pack_path(pack_name: String) -> String:
 	var relative_path := String(pack.get("relative_pack_path", "")).strip_edges().replace("\\", "/")
 	if relative_path.is_empty():
 		return ""
+	var layout := String(_manifest.get("minigame_package_layout", "grouped")).strip_edges().to_lower()
+	if layout == "flat":
+		return "/%s/%s" % [_sanitize_cache_name(pack_name), relative_path.get_file()]
 	return "/subpackages/%s/%s" % [_sanitize_cache_name(pack_name), relative_path.get_file()]
 
 

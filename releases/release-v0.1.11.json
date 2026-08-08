@@ -1,0 +1,36 @@
+{
+  "schema": "godot-subpack-update-v1",
+  "product": "godot_subpack",
+  "display_name": "Godot分包插件",
+  "channel": "stable",
+  "version": "0.1.11",
+  "min_godot": "4.4",
+  "platforms": [
+    "windows-x86_64",
+    "macos-universal"
+  ],
+  "published_at": "2026-08-08T04:11:58Z",
+  "force": false,
+  "notes": "新增微信小游戏根目录扁平分包布局，修复开发者工具缓存旧目录导致的 game.js 路径错误。",
+  "package": {
+    "name": "GodotSubpack-windows-macos-v0.1.11.zip",
+    "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.11/GodotSubpack-windows-macos-v0.1.11.zip",
+    "r2_key": "godot-exporter/subpack/stable/0.1.11/GodotSubpack-windows-macos-v0.1.11.zip",
+    "size": 4730918,
+    "sha256": "6fdaf2c017335b35532f1b6c5f356ea7186cf65587be731676239e7327f03daf",
+    "signature_alg": "SHA256withECDSA",
+    "signature": "MEQCIHUo3o6p0TCykLDkvN95KyfDNAwuE5grWIBJj8zV5YcSAiARr5D2PJRlPqEV49Qdn8UT3HCTyu0OHc8/GXu636sorg=="
+  },
+  "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.11/GodotSubpack-windows-macos-v0.1.11.zip",
+  "sha256": "6fdaf2c017335b35532f1b6c5f356ea7186cf65587be731676239e7327f03daf",
+  "size": 4730918,
+  "git": {
+    "revision": "1061c9c60481a863a8319efdb6ad68110363bad0",
+    "dirty_file_count": 12
+  },
+  "manifest_signature": {
+    "alg": "SHA256withECDSA",
+    "signed_payload_sha256": "257f61e0b206cb21364d9502363db71ae2640d1136223fae3d2447601ed24565",
+    "signature": "MEUCIQDbKbFvjDBxVDcYR/D+mWLcDfR+CSzMimFtH8Jql4T7iwIgXF4Auxz+UG171hOe9sK9tQcnjoNfojo+pPVJ4bq/M3A="
+  }
+}
