@@ -266,8 +266,14 @@ func _format_runtime_event(event: Dictionary) -> String:
 			return "远程清单已写入缓存: %s" % path
 		"manifest_loaded":
 			return "解析清单完成: %s（%d 个分包）" % [path, int(event.get("pack_count", 0))]
+		"pack_delivery_selected":
+			return "分包 %s 交付方式: %s" % [pack_name, _format_delivery_mode(source)]
 		"pack_local_found":
 			return "使用本地分包 %s: %s" % [pack_name, path]
+		"pack_local_unavailable":
+			return "本地分包不可用: %s" % pack_name
+		"pack_remote_url_missing":
+			return "远程分包缺少可解析的下载地址: %s" % pack_name
 		"pack_cache_hit":
 			return "命中缓存分包 %s: %s" % [pack_name, path]
 		"pack_download_start":
@@ -286,13 +292,33 @@ func _format_runtime_event(event: Dictionary) -> String:
 			return "挂载分包 %s: %s（来源：%s）" % [pack_name, path, _format_pack_source(source)]
 		"pack_already_loaded":
 			return "分包已挂载 %s: %s" % [pack_name, path]
+		"wechat_subpackage_load_failed", "wechat_subpackage_load_timeout", "wechat_subpackage_mount_failed":
+			return "微信原生分包加载失败: %s" % pack_name
 		_:
 			return "%s %s %s" % [kind, pack_name, path]
 
 
 func _is_runtime_event_ok(event: Dictionary) -> bool:
 	var kind := String(event.get("kind", ""))
-	return kind != "pack_sha_failed" and kind != "download_failed"
+	return kind not in [
+		"pack_sha_failed",
+		"download_failed",
+		"pack_local_unavailable",
+		"pack_remote_url_missing",
+		"wechat_subpackage_load_failed",
+		"wechat_subpackage_load_timeout",
+		"wechat_subpackage_mount_failed",
+	]
+
+
+func _format_delivery_mode(mode: String) -> String:
+	match mode:
+		"local":
+			return "本地/微信原生"
+		"remote":
+			return "远程 HTTP"
+		_:
+			return "兼容模式"
 
 
 func _format_pack_source(source: String) -> String:

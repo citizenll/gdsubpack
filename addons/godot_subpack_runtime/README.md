@@ -19,10 +19,20 @@ packs through Godot's native `ProjectSettings.load_resource_pack()` API.
 injected `res://subpacks` manifest, and
 the editor demo output at `res://dist/subpacks`.
 Use `ensure_subpack_with_dependencies()` as the default API on every platform.
-It loads an existing local pack immediately, requests a WeChat Mini Game
-subpackage when needed, or downloads and verifies a configured remote pack.
+It follows each pack's exported `delivery_mode`: `local` loads an existing file
+or a WeChat native subpackage, while `remote` uses the verified cache and HTTPS.
 `load_subpack_with_dependencies()` is only for synchronous loading when the
 pack file is already present in the local filesystem.
+Direct `load_subpack()` calls cannot override the manifest route: remote packs
+accept only their exact verified cache path, and local packs reject remote/cache
+sources. Use `ensure_subpack_with_dependencies()` unless implementing runtime
+internals.
+
+Manifest version `2` requires every pack to declare exactly `local` or
+`remote`. Adding a URL to a local entry does not change its route and is
+rejected as conflicting metadata. Pack names, relative paths, and dependencies
+must use canonical portable spelling; case-only duplicates and parent traversal
+are rejected before any pack operation starts.
 
 Remote packs use the same runtime and still avoid native code:
 
@@ -32,15 +42,22 @@ await runtime.load_remote_manifest("https://cdn.example.com/subpacks/subpack_man
 await runtime.ensure_subpack_with_dependencies("level_02")
 ```
 
-Remote downloads use `HTTPRequest`, cache verified `.bin`/`.pck` files under
-`user://godot_subpack_cache`, and evict old cached files with an LRU budget from
-the manifest. If a local pack exists, it is loaded before the remote cache or
-network path.
+Remote downloads cache verified `.bin`/`.pck` files under
+`user://godot_subpack_cache` and evict old files with the manifest's LRU budget.
+On native platforms, the runtime resolves addresses asynchronously, prefers
+IPv4, preserves the original hostname for TLS verification, and streams bytes
+to disk with strict size limits. Web and mini-game targets use the platform HTTP
+bridge. Remote delivery never probes a bundled pack or calls the WeChat native
+subpackage loader. Manifest requests use a short timeout so cache fallback stays
+responsive; pack downloads use a separate 180-second timeout so normal
+multi-megabyte packages are not aborted by the manifest timeout.
 
-In WeChat Mini Game exports, minigame manifests can provide
+In WeChat Mini Game exports, local pack entries provide
 `wechat_subpackage_name` and `wechat_pack_path`. When running on Web with
-`GODOTSDK.load_pack()` available, `ensure_subpack_with_dependencies()` loads the
-matching WeChat subpackage first, then mounts the copied `.bin` through Godot.
+the generated runtime bridge available, `ensure_subpack_with_dependencies()`
+loads the matching WeChat subpackage, then mounts the copied `.bin` through
+Godot. Remote entries have no WeChat package metadata and are omitted from
+`game.json`.
 New mini-game exports use flat package roots by default, for example
 `/pack1/pack1.bin`. The compatibility layout remains available as
 `/subpackages/pack1/pack1.bin`. Explicit `wechat_pack_path` values always take
@@ -48,6 +65,11 @@ priority; older manifests without that field continue to use the grouped
 layout unless `minigame_package_layout` is `flat`.
 Each WeChat subpackage root must contain a `game.js`; the editor exporter
 generates an empty one, so game code should not maintain it manually.
+
+Do not switch delivery by manually deleting a `game.json` entry. Runtime
+GDScript cannot inspect WeChat's project configuration. Change the pack's
+delivery mode in the editor and export again; the exporter updates the manifest,
+`game.json`, package roots, and stale managed files as one transaction.
 
 For Godot Web export or browser-based demos, the remote host must allow CORS for
 `GET` and `HEAD`. For Cloudflare R2, apply the project-level

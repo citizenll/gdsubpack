@@ -12,7 +12,7 @@
 
 - Godot 4.4 或更高版本。
 - 当前随仓库附带 Windows x86_64 和 macOS universal 插件二进制。
-- 当前插件版本：`0.1.12`；运行时版本：`1.0.5`。
+- 当前插件版本：`0.1.13`；运行时版本：`1.0.6`。
 - 游戏运行时加载分包只依赖纯 GDScript，不需要 GDExtension/DLL 进入正式游戏包。
 
 ## 快速体验
@@ -49,7 +49,7 @@ res://runtime_demo/subpack_demo.tscn
 
 ## 安装到你的项目
 
-只想安装插件时，可以下载 `releases/` 里的 zip，或者从 GitHub Releases 下载最新版。解压后把里面的 `addons/` 复制到你的 Godot 项目根目录，然后在项目设置中启用插件。
+只想安装插件时，直接下载 [GodotSubpack-windows-macos-v0.1.13.zip](releases/GodotSubpack-windows-macos-v0.1.13.zip)。解压后把里面的 `addons/` 复制到你的 Godot 项目根目录，然后在项目设置中启用插件。
 
 编辑器插件只在 Godot 编辑器内工作，用来制作和导出分包。导出的游戏运行时只需要：
 
@@ -69,7 +69,7 @@ runtime.load_manifest()
 await runtime.ensure_subpack_with_dependencies("pack1")
 ```
 
-所有平台统一使用 `ensure_subpack_with_dependencies()`。它会自动选择本地文件、微信小游戏分包、缓存或远程下载；同步接口仅适用于已经存在于本地文件系统中的包。
+所有平台统一使用 `ensure_subpack_with_dependencies()`。运行时严格执行清单中的 `delivery_mode`：`local` 只走本地文件或微信原生分包，`remote` 只走 HTTPS 下载和校验缓存，不会在两种交付方式之间隐式回退。同步接口仅适用于已经存在于本地文件系统中的包。
 
 远程分包(仅供测试)：
 
@@ -81,7 +81,7 @@ await runtime.load_remote_manifest("https://oss.godots.app/godot-exporter/subpac
 await runtime.ensure_subpack_with_dependencies("pack1")
 ```
 
-远程分包会自动下载到 `user://godot_subpack_cache`，并按清单中的 SHA-256 校验后再挂载。
+远程分包会自动下载到 `user://godot_subpack_cache`，并按签名清单和 SHA-256 校验后再挂载。本示例仓库已经放入演示环境的公钥；你自己的项目在首次导出远程分包时会生成对应的项目公钥。
 
 ## 远程分包和 CORS
 
@@ -113,6 +113,8 @@ wrangler r2 bucket cors set godot-exporter --file r2_runtime_subpack_cors.json -
 - 一次导出会原子生成主包和全部分包，避免模板中出现新旧包混用。
 - 兼容旧工程时可切换为 `subpackages/<分包名>/<分包>.bin` 分组布局。
 - 微信原生音频优化默认关闭；只有导出产物中存在有效音频清单和音频文件时才会同步处理。
+
+点击插件顶部的 **小游戏分包** 可以可视化配置根目录 `game.json`：开启“写入 game.json”表示微信原生分包，关闭后必须填写 HTTPS 地址并改为远程分包。不要手工删除 `game.json` 条目来切换交付方式。
 
 如果你已经有微信小游戏运行时模板，把 `subpack/minigame_template_path` 指向模板工程目录，插件会把主包、分包和 `game.json` 的 `subpackages` 配置直接同步到该工程；存在有效原生音频产物时才额外同步音频清单。
 

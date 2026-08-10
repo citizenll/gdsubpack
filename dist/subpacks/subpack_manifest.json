@@ -1,8 +1,9 @@
 {
-	"generated_at": "2026-06-21 02:15:05",
+	"generated_at": "2026-06-21 00:56:39",
 	"pack_path_base": "manifest_dir",
 	"packs": [
 		{
+			"delivery_mode": "local",
 			"dependencies": [],
 			"name": "pack1",
 			"owned_exported_paths": [],
@@ -12,6 +13,7 @@
 			"relative_pack_path": "pack1.pck"
 		},
 		{
+			"delivery_mode": "local",
 			"dependencies": [],
 			"name": "pack2",
 			"owned_exported_paths": [],
@@ -21,6 +23,7 @@
 			"relative_pack_path": "pack2.pck"
 		},
 		{
+			"delivery_mode": "local",
 			"dependencies": [],
 			"name": "pack3",
 			"owned_exported_paths": [],

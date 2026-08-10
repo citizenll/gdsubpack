@@ -1,0 +1,36 @@
+{
+  "schema": "godot-subpack-update-v1",
+  "product": "godot_subpack",
+  "display_name": "Godot分包插件",
+  "channel": "stable",
+  "version": "0.1.13",
+  "min_godot": "4.4",
+  "platforms": [
+    "windows-x86_64",
+    "macos-universal"
+  ],
+  "published_at": "2026-08-10T07:49:00Z",
+  "force": false,
+  "notes": "可视化配置微信小游戏 game.json 分包；严格区分本地与远程交付；强化清单完整性、缓存与导出事务。",
+  "package": {
+    "name": "GodotSubpack-windows-macos-v0.1.13.zip",
+    "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.13/GodotSubpack-windows-macos-v0.1.13.zip",
+    "r2_key": "godot-exporter/subpack/stable/0.1.13/GodotSubpack-windows-macos-v0.1.13.zip",
+    "size": 5507994,
+    "sha256": "147828adb7b0b23efe0fa68521116779930879f3a9956bbf5758ecd2bafb813a",
+    "signature_alg": "SHA256withECDSA",
+    "signature": "MEUCIQD5oEoa6V8+GwCVyp9j5BZNAoUKfeb47De07i6Y/LyEngIga5vOk9taZsG/X+5RLPxADSCiUgeTatemz1079Zzvgyk="
+  },
+  "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.13/GodotSubpack-windows-macos-v0.1.13.zip",
+  "sha256": "147828adb7b0b23efe0fa68521116779930879f3a9956bbf5758ecd2bafb813a",
+  "size": 5507994,
+  "git": {
+    "revision": "1bc3027c27ab3c7069e7ee32b828d511a48b48e2",
+    "dirty_file_count": 6
+  },
+  "manifest_signature": {
+    "alg": "SHA256withECDSA",
+    "signed_payload_sha256": "b6543055bd470047c8b36ed0781604c7cf7204b7dff0f089c5014e3dd4e6d319",
+    "signature": "MEYCIQCVHULb3Cs4Dhjc/R4htqctOZeF7rqfk1vunXpXYJI9jgIhAJ1qE8yr9Csgd+yHm/WegsjLz1AcWUu3F4tb0QMS6h+F"
+  }
+}
