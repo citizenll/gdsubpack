@@ -12,7 +12,7 @@
 
 - Godot 4.4 或更高版本。
 - 当前随仓库附带 Windows x86_64 和 macOS universal 插件二进制。
-- 当前插件版本：`0.1.13`；运行时版本：`1.0.6`。
+- 当前插件版本：`0.1.14`；运行时版本：`1.0.6`。
 - 游戏运行时加载分包只依赖纯 GDScript，不需要 GDExtension/DLL 进入正式游戏包。
 
 ## 快速体验
@@ -49,7 +49,7 @@ res://runtime_demo/subpack_demo.tscn
 
 ## 安装到你的项目
 
-只想安装插件时，直接下载 [GodotSubpack-windows-macos-v0.1.13.zip](releases/GodotSubpack-windows-macos-v0.1.13.zip)。解压后把里面的 `addons/` 复制到你的 Godot 项目根目录，然后在项目设置中启用插件。
+只想安装插件时，直接下载 [GodotSubpack-windows-macos-v0.1.14.zip](releases/GodotSubpack-windows-macos-v0.1.14.zip)。解压后把里面的 `addons/` 复制到你的 Godot 项目根目录，然后在项目设置中启用插件。
 
 编辑器插件只在 Godot 编辑器内工作，用来制作和导出分包。导出的游戏运行时只需要：
 

@@ -1,0 +1,36 @@
+{
+  "schema": "godot-subpack-update-v1",
+  "product": "godot_subpack",
+  "display_name": "Godot分包插件",
+  "channel": "stable",
+  "version": "0.1.14",
+  "min_godot": "4.4",
+  "platforms": [
+    "windows-x86_64",
+    "macos-universal"
+  ],
+  "published_at": "2026-08-11T01:41:28Z",
+  "force": false,
+  "notes": "统一分包配置入口样式，新增清晰的图标与文字按钮。",
+  "package": {
+    "name": "GodotSubpack-windows-macos-v0.1.14.zip",
+    "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.14/GodotSubpack-windows-macos-v0.1.14.zip",
+    "r2_key": "godot-exporter/subpack/stable/0.1.14/GodotSubpack-windows-macos-v0.1.14.zip",
+    "size": 5507934,
+    "sha256": "7007adccffaf234d7f989c050e0a641c51345215d780c2ae693a6b6cf3203f63",
+    "signature_alg": "SHA256withECDSA",
+    "signature": "MEYCIQCCbVaDSvTotvaZTigLS2Y7F4PUXbUVgn4UiISXVEbAaQIhALbjqX6UDqJ8TOqMaYDu8AinEvvap5EmK+uRNdXvEZNA"
+  },
+  "url": "https://oss.godots.app/godot-exporter/subpack/stable/0.1.14/GodotSubpack-windows-macos-v0.1.14.zip",
+  "sha256": "7007adccffaf234d7f989c050e0a641c51345215d780c2ae693a6b6cf3203f63",
+  "size": 5507934,
+  "git": {
+    "revision": "5d3cd68b010528e3538b474f04b042a32e45bdeb",
+    "dirty_file_count": 6
+  },
+  "manifest_signature": {
+    "alg": "SHA256withECDSA",
+    "signed_payload_sha256": "dde57cf4d63f9da565a42760f717f68091b29c7377d10eca4cac07df6928b5a3",
+    "signature": "MEUCIQDT1zU25xJ5LIOz9yxztv64AKQUa0AuVNoED5s9yyp3VwIgDxnTMG15V/TRMA69Mb65m4qZVghHiv9HMXjMQRg/k38="
+  }
+}
